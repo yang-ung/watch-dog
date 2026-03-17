@@ -6,25 +6,29 @@
     <title>WATCH POC</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d3d59'/%3E%3Cpath d='M16 18h32v8H16zm0 12h24v8H16zm0 12h18v8H16z' fill='%23f8ead3'/%3E%3Ccircle cx='47' cy='46' r='7' fill='%23ca5d1a'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2f44'/%3E%3Cpath d='M16 18h32v8H16zm0 12h24v8H16zm0 12h18v8H16z' fill='%23f6e4cf'/%3E%3Ccircle cx='47' cy='46' r='7' fill='%23d46822'/%3E%3C/svg%3E"
     />
     <style>
       :root {
-        --bg: #f2efe8;
-        --panel: rgba(255, 250, 242, 0.88);
-        --panel-strong: #fffdf8;
-        --line: rgba(32, 31, 28, 0.12);
-        --text: #181713;
-        --muted: #6f675e;
-        --accent: #ca5d1a;
-        --accent-deep: #7c2f10;
-        --accent-soft: rgba(202, 93, 26, 0.12);
-        --user: linear-gradient(135deg, #1d3d59, #316a8a);
-        --assistant: #fff8ee;
-        --report: linear-gradient(145deg, #fff4de, #ffe3bc);
-        --shadow: 0 24px 60px rgba(51, 39, 21, 0.14);
+        --bg-1: #ece3d4;
+        --bg-2: #d9d4cc;
+        --panel: rgba(255, 250, 242, 0.82);
+        --panel-strong: rgba(255, 253, 248, 0.94);
+        --line: rgba(26, 22, 18, 0.12);
+        --line-strong: rgba(15, 47, 68, 0.18);
+        --text: #161310;
+        --muted: #6d655c;
+        --accent: #d46822;
+        --accent-deep: #8d3912;
+        --accent-soft: rgba(212, 104, 34, 0.12);
+        --ink: #0f2f44;
+        --user: linear-gradient(135deg, #123b56, #275c7d);
+        --assistant: rgba(255, 248, 238, 0.96);
+        --report: linear-gradient(150deg, #fff4df, #ffe2b9);
+        --danger: #9d1f1f;
+        --shadow: 0 24px 80px rgba(46, 31, 14, 0.16);
         --radius-xl: 28px;
-        --radius-lg: 20px;
+        --radius-lg: 22px;
         --radius-md: 16px;
         --font-body: "IBM Plex Sans KR", "Pretendard", "Apple SD Gothic Neo",
           sans-serif;
@@ -35,99 +39,93 @@
         box-sizing: border-box;
       }
 
+      html,
+      body {
+        height: 100%;
+      }
+
       body {
         margin: 0;
         min-height: 100vh;
-        font-family: var(--font-body);
+        min-height: 100dvh;
         color: var(--text);
+        font-family: var(--font-body);
         background:
-          radial-gradient(circle at top left, rgba(202, 93, 26, 0.22), transparent 28%),
-          radial-gradient(circle at right 15%, rgba(29, 61, 89, 0.18), transparent 22%),
-          linear-gradient(180deg, #f5f0e6 0%, #ece5d8 100%);
+          radial-gradient(circle at top left, rgba(212, 104, 34, 0.18), transparent 24%),
+          radial-gradient(circle at 85% 15%, rgba(15, 47, 68, 0.18), transparent 22%),
+          linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
       }
 
-      .shell {
-        width: min(1080px, calc(100vw - 32px));
-        margin: 24px auto;
-        padding: 24px;
+      .app-shell {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 16px;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        padding: 16px;
+      }
+
+      .sidebar,
+      .workspace {
+        min-height: 0;
         border: 1px solid rgba(255, 255, 255, 0.55);
         border-radius: 32px;
-        background: rgba(255, 252, 246, 0.76);
         backdrop-filter: blur(18px);
         box-shadow: var(--shadow);
       }
 
-      .hero {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        gap: 20px;
-        margin-bottom: 20px;
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 24px;
+        background:
+          linear-gradient(180deg, rgba(255, 251, 244, 0.86), rgba(247, 238, 225, 0.82));
       }
 
-      .hero-card,
-      .status-card,
-      .chat-card {
-        border: 1px solid var(--line);
-        border-radius: var(--radius-xl);
-        background: var(--panel);
-        backdrop-filter: blur(12px);
-      }
-
-      .hero-card {
-        position: relative;
-        overflow: hidden;
-        padding: 28px;
-      }
-
-      .hero-card::after {
-        content: "";
-        position: absolute;
-        inset: auto -80px -100px auto;
-        width: 220px;
-        height: 220px;
-        border-radius: 50%;
-        background: rgba(202, 93, 26, 0.12);
-        filter: blur(6px);
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
       }
 
       .eyebrow {
         display: inline-flex;
         align-items: center;
         gap: 8px;
+        width: fit-content;
         padding: 8px 12px;
         border-radius: 999px;
-        background: rgba(24, 23, 19, 0.06);
         color: var(--muted);
-        font-size: 13px;
-        letter-spacing: 0.08em;
+        background: rgba(22, 19, 16, 0.06);
+        font-size: 12px;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
       }
 
-      h1 {
-        margin: 18px 0 10px;
-        font-size: clamp(32px, 6vw, 54px);
-        line-height: 0.94;
-        letter-spacing: -0.04em;
-      }
-
-      .hero-copy {
+      .brand h1 {
         margin: 0;
-        max-width: 58ch;
+        font-size: 40px;
+        line-height: 0.94;
+        letter-spacing: -0.05em;
+      }
+
+      .brand p {
+        margin: 0;
         color: var(--muted);
-        font-size: 15px;
-        line-height: 1.65;
+        line-height: 1.7;
       }
 
-      .status-card {
-        padding: 24px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 18px;
+      .sidebar-section {
+        padding: 18px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.52);
       }
 
-      .status-label {
-        margin: 0 0 8px;
+      .sidebar-label {
+        margin: 0 0 10px;
         color: var(--muted);
         font-size: 12px;
         letter-spacing: 0.12em;
@@ -136,44 +134,90 @@
 
       .thread-id {
         margin: 0;
-        padding: 14px 16px;
+        padding: 12px 14px;
         border-radius: var(--radius-md);
-        background: var(--panel-strong);
         border: 1px solid var(--line);
+        background: var(--panel-strong);
         font-family: var(--font-mono);
         font-size: 13px;
         word-break: break-all;
       }
 
-      .meta-grid {
+      .field-list,
+      .rules {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .meta-item {
-        padding: 14px 16px;
-        border-radius: var(--radius-md);
-        background: rgba(255, 255, 255, 0.58);
-        border: 1px solid var(--line);
-      }
-
-      .meta-item strong {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 13px;
-      }
-
-      .meta-item span {
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.5;
-      }
-
-      .status-actions {
-        display: flex;
         gap: 10px;
-        flex-wrap: wrap;
+      }
+
+      .field-chip {
+        display: grid;
+        gap: 6px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(15, 47, 68, 0.1);
+        background: rgba(255, 255, 255, 0.68);
+      }
+
+      .field-chip strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--ink);
+        font-size: 13px;
+      }
+
+      .field-chip span,
+      .rules li {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .field-chip code,
+      .grounding-list li,
+      .catalog-list li {
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .field-chip code {
+        display: inline-block;
+        width: fit-content;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(15, 47, 68, 0.08);
+        font-family: var(--font-mono);
+        word-break: break-all;
+      }
+
+      .field-status {
+        font-size: 12px;
+        color: var(--accent-deep);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .rules {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .grounding-list,
+      .catalog-list {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .grounding-summary {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        color: var(--ink);
+        background: rgba(15, 47, 68, 0.06);
+        font-size: 13px;
+        line-height: 1.6;
       }
 
       button {
@@ -192,110 +236,172 @@
         transform: translateY(-1px);
       }
 
+      .sidebar button {
+        width: fit-content;
+      }
+
       .primary {
-        color: #fff7f0;
+        color: #fff8f1;
         background: linear-gradient(135deg, var(--accent), var(--accent-deep));
-        box-shadow: 0 16px 28px rgba(124, 47, 16, 0.22);
+        box-shadow: 0 18px 36px rgba(141, 57, 18, 0.22);
       }
 
       .secondary {
         color: var(--text);
-        background: rgba(24, 23, 19, 0.06);
+        background: rgba(22, 19, 16, 0.06);
       }
 
-      .chat-card {
+      .workspace {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
         overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(255, 252, 246, 0.92), rgba(252, 247, 240, 0.82));
+      }
+
+      .workspace-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 24px 24px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .workspace-title {
+        display: grid;
+        gap: 8px;
+      }
+
+      .workspace-title h2 {
+        margin: 0;
+        font-size: clamp(24px, 4vw, 34px);
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+
+      .workspace-title p {
+        margin: 0;
+        max-width: 72ch;
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .workspace-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .meta-pill {
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
       }
 
       .chat-log {
         display: flex;
         flex-direction: column;
         gap: 14px;
-        min-height: 480px;
-        max-height: 62vh;
-        padding: 22px;
+        min-height: 0;
+        padding: 24px;
         overflow-y: auto;
+        scroll-behavior: smooth;
       }
 
       .bubble,
       .report-card,
       .system-card {
-        max-width: min(80%, 720px);
+        max-width: min(78%, 920px);
         padding: 16px 18px;
-        border-radius: 20px;
-        box-shadow: 0 16px 36px rgba(68, 48, 18, 0.08);
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(68, 48, 18, 0.08);
         animation: rise 220ms ease;
       }
 
       .bubble {
         white-space: pre-wrap;
-        line-height: 1.65;
+        line-height: 1.72;
       }
 
       .bubble.user {
         align-self: flex-end;
-        color: #eef7ff;
+        color: #eff8ff;
         background: var(--user);
         border-bottom-right-radius: 8px;
       }
 
       .bubble.assistant {
         align-self: flex-start;
+        border: 1px solid rgba(22, 19, 16, 0.08);
         background: var(--assistant);
-        border: 1px solid rgba(32, 31, 28, 0.08);
         border-bottom-left-radius: 8px;
       }
 
       .bubble.loading {
         align-self: flex-start;
         color: var(--muted);
-        background: rgba(255, 255, 255, 0.72);
-        border: 1px dashed rgba(32, 31, 28, 0.18);
+        border: 1px dashed rgba(22, 19, 16, 0.16);
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .system-card {
+        align-self: center;
+        max-width: 100%;
+        text-align: center;
+        color: var(--muted);
+        border: 1px dashed rgba(22, 19, 16, 0.14);
+        background: rgba(255, 255, 255, 0.64);
       }
 
       .report-card {
         align-self: flex-start;
-        width: min(100%, 760px);
+        width: min(100%, 980px);
+        border: 1px solid rgba(141, 57, 18, 0.12);
         background: var(--report);
-        border: 1px solid rgba(124, 47, 16, 0.14);
       }
 
       .report-card h2 {
         margin: 0 0 14px;
-        font-size: 24px;
+        font-size: 26px;
         line-height: 1.2;
       }
 
       .report-summary {
         margin: 0 0 18px;
         color: #49331c;
-        line-height: 1.7;
+        line-height: 1.76;
       }
 
       .report-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 12px;
         margin-bottom: 18px;
       }
 
-      .field-chip {
+      .report-field {
         padding: 12px 14px;
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.55);
-        border: 1px solid rgba(124, 47, 16, 0.08);
+        border: 1px solid rgba(141, 57, 18, 0.08);
+        background: rgba(255, 255, 255, 0.54);
       }
 
-      .field-chip strong {
+      .report-field strong {
         display: block;
         margin-bottom: 6px;
+        color: var(--muted);
         font-size: 12px;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--muted);
       }
 
-      .field-chip span {
+      .report-field span {
         font-size: 14px;
         line-height: 1.5;
       }
@@ -314,22 +420,13 @@
       .report-section ol {
         margin: 0;
         padding-left: 20px;
-        line-height: 1.75;
-      }
-
-      .system-card {
-        align-self: center;
-        max-width: 100%;
-        text-align: center;
-        color: var(--muted);
-        background: rgba(255, 255, 255, 0.52);
-        border: 1px dashed rgba(32, 31, 28, 0.16);
+        line-height: 1.8;
       }
 
       .composer {
-        padding: 18px 22px 22px;
+        padding: 18px 24px 24px;
         border-top: 1px solid var(--line);
-        background: rgba(255, 252, 246, 0.92);
+        background: rgba(255, 252, 246, 0.95);
       }
 
       .error-banner {
@@ -337,47 +434,54 @@
         margin-bottom: 14px;
         padding: 14px 16px;
         border-radius: 16px;
-        color: #771b1b;
-        background: rgba(185, 28, 28, 0.08);
-        border: 1px solid rgba(185, 28, 28, 0.16);
+        color: var(--danger);
+        border: 1px solid rgba(157, 31, 31, 0.16);
+        background: rgba(157, 31, 31, 0.08);
         line-height: 1.6;
       }
 
       .composer-form {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 12px;
+        grid-template-columns: minmax(0, 1fr) 180px;
+        gap: 14px;
+        align-items: stretch;
       }
 
       textarea {
         width: 100%;
-        min-height: 92px;
-        resize: vertical;
-        padding: 16px 18px;
-        border: 1px solid rgba(32, 31, 28, 0.14);
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.82);
+        min-height: 120px;
+        resize: none;
+        padding: 18px 20px;
+        border: 1px solid rgba(22, 19, 16, 0.14);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.88);
         color: var(--text);
         font: inherit;
-        line-height: 1.6;
+        line-height: 1.65;
       }
 
       textarea:focus {
-        outline: 2px solid rgba(202, 93, 26, 0.28);
-        border-color: rgba(202, 93, 26, 0.36);
+        outline: 2px solid rgba(212, 104, 34, 0.28);
+        border-color: rgba(212, 104, 34, 0.36);
       }
 
       .composer-side {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .composer-side .primary {
+        width: 100%;
+        height: 56px;
       }
 
       .hint {
         margin: 0;
         color: var(--muted);
         font-size: 13px;
-        line-height: 1.6;
+        line-height: 1.65;
       }
 
       @keyframes rise {
@@ -392,14 +496,45 @@
         }
       }
 
+      @media (max-width: 1100px) {
+        .app-shell {
+          grid-template-columns: 280px minmax(0, 1fr);
+        }
+
+        .report-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
       @media (max-width: 860px) {
-        .hero {
+        .app-shell {
           grid-template-columns: 1fr;
+          grid-template-rows: auto minmax(0, 1fr);
+          padding: 12px;
+          gap: 12px;
+        }
+
+        .sidebar {
+          padding: 18px;
+        }
+
+        .workspace-header,
+        .chat-log,
+        .composer {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .workspace-header {
+          flex-direction: column;
+        }
+
+        .workspace-meta {
+          justify-content: flex-start;
         }
 
         .composer-form,
-        .report-grid,
-        .meta-grid {
+        .report-grid {
           grid-template-columns: 1fr;
         }
 
@@ -408,46 +543,113 @@
         .system-card {
           max-width: 100%;
         }
+
+        textarea {
+          min-height: 108px;
+        }
       }
     </style>
   </head>
   <body>
-    <main class="shell">
-      <section class="hero">
-        <article class="hero-card">
-          <div class="eyebrow">WATCH / SSD Defect POC</div>
-          <h1>상태 중심 분석 에이전트</h1>
-          <p class="hero-copy">
-            Product, Defect, Firmware, Dump, Slot 다섯 필드를 세션 단위로 누적하고,
-            누락 정보가 없을 때만 LangGraph 분석 리포트를 생성한다. 같은
-            <code>thread_id</code>를 유지하면 새로고침 이후에도 서버 메모리 맥락이 이어진다.
+    <main class="app-shell">
+      <aside class="sidebar">
+        <section class="brand">
+          <div class="eyebrow">WATCH / LangGraph POC</div>
+          <h1>Full-Screen Chat</h1>
+          <p>
+            필수 정보 5개를 대화 중 누적 수집하고, 제품과 불량 카탈로그에 매칭되는 즉시
+            질문과 리포트에 그 기준을 반영하는 상태 중심 인터페이스다.
           </p>
-        </article>
+        </section>
 
-        <aside class="status-card">
-          <div>
-            <p class="status-label">현재 Thread</p>
-            <p id="thread-id" class="thread-id"></p>
-          </div>
+        <section class="sidebar-section">
+          <p class="sidebar-label">현재 Thread</p>
+          <p id="thread-id" class="thread-id"></p>
+        </section>
 
-          <div class="meta-grid">
-            <div class="meta-item">
-              <strong>필수 필드</strong>
-              <span>Product / Defect / Firmware / Dump / Slot</span>
+        <section class="sidebar-section">
+          <p class="sidebar-label">필수 필드</p>
+          <div class="field-list">
+            <div class="field-chip">
+              <strong>Product</strong>
+              <span>제품명 또는 모델명</span>
+              <code id="field-product">미입력</code>
+              <div id="field-status-product" class="field-status">PENDING</div>
             </div>
-            <div class="meta-item">
-              <strong>리포트 조건</strong>
-              <span>필수 필드 5개가 모두 채워진 뒤에만 분석 실행</span>
+            <div class="field-chip">
+              <strong>Defect</strong>
+              <span>불량 증상 또는 현상</span>
+              <code id="field-defect">미입력</code>
+              <div id="field-status-defect" class="field-status">PENDING</div>
+            </div>
+            <div class="field-chip">
+              <strong>Firmware</strong>
+              <span>펌웨어 버전</span>
+              <code id="field-firmware">미입력</code>
+              <div id="field-status-firmware" class="field-status">PENDING</div>
+            </div>
+            <div class="field-chip">
+              <strong>Dump</strong>
+              <span>덤프 파일명 또는 경로</span>
+              <code id="field-dump">미입력</code>
+              <div id="field-status-dump" class="field-status">PENDING</div>
+            </div>
+            <div class="field-chip">
+              <strong>Slot</strong>
+              <span>슬롯 번호</span>
+              <code id="field-slot">미입력</code>
+              <div id="field-status-slot" class="field-status">PENDING</div>
             </div>
           </div>
+        </section>
 
-          <div class="status-actions">
-            <button id="new-session" class="secondary" type="button">새 세션</button>
+        <section class="sidebar-section">
+          <p class="sidebar-label">분석 근거</p>
+          <p id="grounding-summary" class="grounding-summary">
+            아직 카탈로그 근거가 계산되지 않았다.
+          </p>
+          <ol id="grounding-list" class="grounding-list">
+            <li>대화를 시작하면 Product와 Defect 기준 매칭 결과가 여기에 표시된다.</li>
+          </ol>
+        </section>
+
+        <section class="sidebar-section">
+          <p class="sidebar-label">지원 카탈로그</p>
+          <ol id="catalog-list" class="catalog-list">
+            <li>기준 데이터를 불러오는 중이다.</li>
+          </ol>
+        </section>
+
+        <section class="sidebar-section">
+          <p class="sidebar-label">동작 규칙</p>
+          <ol class="rules">
+            <li>정보를 나눠서 입력해도 기존 값은 유지된다.</li>
+            <li>누락 필드가 있으면 분석 대신 추가 질문을 반환한다.</li>
+            <li>같은 <code>thread_id</code>면 새로고침 후에도 맥락이 이어진다.</li>
+            <li>카탈로그에 매칭되면 질문과 리포트가 그 기준을 우선 사용한다.</li>
+          </ol>
+        </section>
+
+        <button id="new-session" class="secondary" type="button">새 세션</button>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-header">
+          <div class="workspace-title">
+            <h2>SSD 불량 분석 대화</h2>
+            <p>
+              Product, Defect, Firmware, Dump, Slot 다섯 필드가 모두 채워질 때까지
+              질문을 이어가고, 완료되면 카탈로그 근거를 포함한 리포트 카드를 즉시 생성한다.
+            </p>
           </div>
-        </aside>
-      </section>
 
-      <section class="chat-card">
+          <div class="workspace-meta">
+            <div class="meta-pill">Stateful Session</div>
+            <div class="meta-pill">LangGraph + Ollama</div>
+            <div class="meta-pill">한국어 응답</div>
+          </div>
+        </header>
+
         <div id="chat-log" class="chat-log"></div>
 
         <div class="composer">
@@ -456,14 +658,15 @@
             <textarea
               id="message-input"
               name="message"
-              placeholder="예: Product는 PM9A3, Defect는 read fail, Firmware는 1B2QKXG7입니다."
+              placeholder="예: Product는 PM9A3이고 Defect는 read fail이며 Firmware는 1B2QKXG7, Dump는 dump001.bin, Slot은 7입니다."
               required
             ></textarea>
 
             <div class="composer-side">
               <button class="primary" type="submit">전송</button>
               <p class="hint">
-                정보를 나눠서 보내도 된다. 예: 먼저 Product/Defect, 다음 턴에 Firmware/Dump/Slot.
+                먼저 Product/Defect만 보내고, 다음 턴에 Firmware/Dump/Slot을 이어서
+                보내도 된다.
               </p>
             </div>
           </form>
@@ -479,20 +682,47 @@
       const threadIdElement = document.getElementById("thread-id");
       const newSessionButton = document.getElementById("new-session");
       const errorBanner = document.getElementById("error-banner");
+      const groundingSummary = document.getElementById("grounding-summary");
+      const groundingList = document.getElementById("grounding-list");
+      const catalogList = document.getElementById("catalog-list");
+      const fieldElements = {
+        Product: {
+          value: document.getElementById("field-product"),
+          status: document.getElementById("field-status-product")
+        },
+        Defect: {
+          value: document.getElementById("field-defect"),
+          status: document.getElementById("field-status-defect")
+        },
+        Firmware: {
+          value: document.getElementById("field-firmware"),
+          status: document.getElementById("field-status-firmware")
+        },
+        Dump: {
+          value: document.getElementById("field-dump"),
+          status: document.getElementById("field-status-dump")
+        },
+        Slot: {
+          value: document.getElementById("field-slot"),
+          status: document.getElementById("field-status-slot")
+        }
+      };
 
       let currentThreadId = loadOrCreateThreadId();
       let loadingElement = null;
 
       renderThreadId();
+      resetFieldPanel();
+      resetGroundingPanel();
+      loadCatalogMeta();
       renderSystemMessage(
-        "필수 정보 5개를 순서 없이 입력해도 된다. 누락 필드가 있으면 서버가 다음 질문을 이어간다."
+        "필수 정보 5개를 순서 없이 입력해도 된다. 카탈로그에 매칭되면 질문과 리포트가 더 구체적으로 바뀐다."
       );
 
       chatForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         const message = messageInput.value.trim();
-
         if (!message) {
           return;
         }
@@ -527,6 +757,9 @@
           } else {
             appendBubble("assistant", payload.reply);
           }
+
+          updateFieldPanel(payload.fields);
+          updateGroundingPanel(payload.grounding);
         } catch (error) {
           hideLoading();
           showError(error.message);
@@ -540,13 +773,14 @@
         renderThreadId();
         chatLog.innerHTML = "";
         hideError();
+        resetFieldPanel();
+        resetGroundingPanel();
         renderSystemMessage("새 세션이 시작되었다. 필수 정보 5개를 다시 입력하면 된다.");
         messageInput.focus();
       });
 
       function loadOrCreateThreadId() {
         const savedThreadId = localStorage.getItem(STORAGE_KEY);
-
         if (savedThreadId) {
           return savedThreadId;
         }
@@ -603,7 +837,7 @@
             ${fieldEntries
               .map(
                 ([label, value]) => `
-                  <div class="field-chip">
+                  <div class="report-field">
                     <strong>${escapeHtml(label)}</strong>
                     <span>${escapeHtml(value ?? "미확인")}</span>
                   </div>
@@ -631,11 +865,96 @@
         scrollToBottom();
       }
 
+      async function loadCatalogMeta() {
+        try {
+          const response = await fetch("/meta");
+          const payload = await response.json();
+
+          if (!response.ok) {
+            throw new Error("카탈로그 정보를 불러오지 못했다.");
+          }
+
+          renderCatalogMeta(payload);
+        } catch {
+          catalogList.innerHTML = "<li>카탈로그 정보를 불러오지 못했다.</li>";
+        }
+      }
+
+      function renderCatalogMeta(payload) {
+        const productPreview = (payload.products ?? [])
+          .slice(0, 4)
+          .map(
+            (product) =>
+              `<li><strong>${escapeHtml(product.label)}</strong> · ${escapeHtml(product.vendor)} · ${escapeHtml(product.family)}</li>`
+          )
+          .join("");
+        const defectPreview = (payload.defects ?? [])
+          .slice(0, 3)
+          .map(
+            (defect) =>
+              `<li><strong>${escapeHtml(defect.label)}</strong> · ${escapeHtml(defect.summary)}</li>`
+          )
+          .join("");
+
+        catalogList.innerHTML = `
+          <li>지원 Product ${escapeHtml(String((payload.products ?? []).length))}종 / Defect ${escapeHtml(String((payload.defects ?? []).length))}종</li>
+          ${productPreview}
+          ${defectPreview}
+        `;
+      }
+
+      function updateFieldPanel(fields) {
+        for (const [fieldName, element] of Object.entries(fieldElements)) {
+          const value = fields?.[fieldName] ?? null;
+          element.value.textContent = value ?? "미입력";
+          element.status.textContent = value ? "CAPTURED" : "PENDING";
+        }
+      }
+
+      function resetFieldPanel() {
+        updateFieldPanel({
+          Product: null,
+          Defect: null,
+          Firmware: null,
+          Dump: null,
+          Slot: null
+        });
+      }
+
+      function updateGroundingPanel(grounding) {
+        if (!grounding) {
+          resetGroundingPanel();
+          return;
+        }
+
+        const confidenceLabels = {
+          "reference-backed": "카탈로그 매칭",
+          "partial-reference": "부분 매칭",
+          "free-text": "자유 입력 기반"
+        };
+        const basisItems = [...(grounding.basis ?? []), ...(grounding.limitations ?? [])]
+          .slice(0, 6)
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .join("");
+
+        groundingSummary.textContent =
+          confidenceLabels[grounding.confidence] ?? "근거 수준 미확인";
+        groundingList.innerHTML =
+          basisItems ||
+          "<li>아직 카탈로그와 직접 매칭된 정보가 없어 자유 입력 기준으로만 응답한다.</li>";
+      }
+
+      function resetGroundingPanel() {
+        groundingSummary.textContent = "아직 카탈로그 근거가 계산되지 않았다.";
+        groundingList.innerHTML =
+          "<li>대화를 시작하면 Product와 Defect 기준 매칭 결과가 여기에 표시된다.</li>";
+      }
+
       function showLoading() {
         hideLoading();
         loadingElement = document.createElement("div");
         loadingElement.className = "bubble loading";
-        loadingElement.textContent = "상태를 갱신하고 분석 경로를 판단하는 중...";
+        loadingElement.textContent = "상태를 갱신하고 분석 근거를 계산하는 중...";
         chatLog.appendChild(loadingElement);
         scrollToBottom();
       }
