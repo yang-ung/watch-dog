@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WATCH POC</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d3d59'/%3E%3Cpath d='M16 18h32v8H16zm0 12h24v8H16zm0 12h18v8H16z' fill='%23f8ead3'/%3E%3Ccircle cx='47' cy='46' r='7' fill='%23ca5d1a'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #f2efe8;
+        --panel: rgba(255, 250, 242, 0.88);
+        --panel-strong: #fffdf8;
+        --line: rgba(32, 31, 28, 0.12);
+        --text: #181713;
+        --muted: #6f675e;
+        --accent: #ca5d1a;
+        --accent-deep: #7c2f10;
+        --accent-soft: rgba(202, 93, 26, 0.12);
+        --user: linear-gradient(135deg, #1d3d59, #316a8a);
+        --assistant: #fff8ee;
+        --report: linear-gradient(145deg, #fff4de, #ffe3bc);
+        --shadow: 0 24px 60px rgba(51, 39, 21, 0.14);
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --radius-md: 16px;
+        --font-body: "IBM Plex Sans KR", "Pretendard", "Apple SD Gothic Neo",
+          sans-serif;
+        --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-body);
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(202, 93, 26, 0.22), transparent 28%),
+          radial-gradient(circle at right 15%, rgba(29, 61, 89, 0.18), transparent 22%),
+          linear-gradient(180deg, #f5f0e6 0%, #ece5d8 100%);
+      }
+
+      .shell {
+        width: min(1080px, calc(100vw - 32px));
+        margin: 24px auto;
+        padding: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 32px;
+        background: rgba(255, 252, 246, 0.76);
+        backdrop-filter: blur(18px);
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .hero-card,
+      .status-card,
+      .chat-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        background: var(--panel);
+        backdrop-filter: blur(12px);
+      }
+
+      .hero-card {
+        position: relative;
+        overflow: hidden;
+        padding: 28px;
+      }
+
+      .hero-card::after {
+        content: "";
+        position: absolute;
+        inset: auto -80px -100px auto;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(202, 93, 26, 0.12);
+        filter: blur(6px);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(24, 23, 19, 0.06);
+        color: var(--muted);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 18px 0 10px;
+        font-size: clamp(32px, 6vw, 54px);
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+      }
+
+      .hero-copy {
+        margin: 0;
+        max-width: 58ch;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      .status-card {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .status-label {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .thread-id {
+        margin: 0;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        word-break: break-all;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .meta-item {
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.58);
+        border: 1px solid var(--line);
+      }
+
+      .meta-item strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+
+      .meta-item span {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .status-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 18px;
+        font: inherit;
+        cursor: pointer;
+        transition:
+          transform 160ms ease,
+          box-shadow 160ms ease,
+          background 160ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+      }
+
+      .primary {
+        color: #fff7f0;
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+        box-shadow: 0 16px 28px rgba(124, 47, 16, 0.22);
+      }
+
+      .secondary {
+        color: var(--text);
+        background: rgba(24, 23, 19, 0.06);
+      }
+
+      .chat-card {
+        overflow: hidden;
+      }
+
+      .chat-log {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-height: 480px;
+        max-height: 62vh;
+        padding: 22px;
+        overflow-y: auto;
+      }
+
+      .bubble,
+      .report-card,
+      .system-card {
+        max-width: min(80%, 720px);
+        padding: 16px 18px;
+        border-radius: 20px;
+        box-shadow: 0 16px 36px rgba(68, 48, 18, 0.08);
+        animation: rise 220ms ease;
+      }
+
+      .bubble {
+        white-space: pre-wrap;
+        line-height: 1.65;
+      }
+
+      .bubble.user {
+        align-self: flex-end;
+        color: #eef7ff;
+        background: var(--user);
+        border-bottom-right-radius: 8px;
+      }
+
+      .bubble.assistant {
+        align-self: flex-start;
+        background: var(--assistant);
+        border: 1px solid rgba(32, 31, 28, 0.08);
+        border-bottom-left-radius: 8px;
+      }
+
+      .bubble.loading {
+        align-self: flex-start;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px dashed rgba(32, 31, 28, 0.18);
+      }
+
+      .report-card {
+        align-self: flex-start;
+        width: min(100%, 760px);
+        background: var(--report);
+        border: 1px solid rgba(124, 47, 16, 0.14);
+      }
+
+      .report-card h2 {
+        margin: 0 0 14px;
+        font-size: 24px;
+        line-height: 1.2;
+      }
+
+      .report-summary {
+        margin: 0 0 18px;
+        color: #49331c;
+        line-height: 1.7;
+      }
+
+      .report-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .field-chip {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.55);
+        border: 1px solid rgba(124, 47, 16, 0.08);
+      }
+
+      .field-chip strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .field-chip span {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .report-section {
+        margin-top: 18px;
+      }
+
+      .report-section h3 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .report-section ol {
+        margin: 0;
+        padding-left: 20px;
+        line-height: 1.75;
+      }
+
+      .system-card {
+        align-self: center;
+        max-width: 100%;
+        text-align: center;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.52);
+        border: 1px dashed rgba(32, 31, 28, 0.16);
+      }
+
+      .composer {
+        padding: 18px 22px 22px;
+        border-top: 1px solid var(--line);
+        background: rgba(255, 252, 246, 0.92);
+      }
+
+      .error-banner {
+        display: none;
+        margin-bottom: 14px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        color: #771b1b;
+        background: rgba(185, 28, 28, 0.08);
+        border: 1px solid rgba(185, 28, 28, 0.16);
+        line-height: 1.6;
+      }
+
+      .composer-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 92px;
+        resize: vertical;
+        padding: 16px 18px;
+        border: 1px solid rgba(32, 31, 28, 0.14);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.82);
+        color: var(--text);
+        font: inherit;
+        line-height: 1.6;
+      }
+
+      textarea:focus {
+        outline: 2px solid rgba(202, 93, 26, 0.28);
+        border-color: rgba(202, 93, 26, 0.36);
+      }
+
+      .composer-side {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        .composer-form,
+        .report-grid,
+        .meta-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .bubble,
+        .report-card,
+        .system-card {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <article class="hero-card">
+          <div class="eyebrow">WATCH / SSD Defect POC</div>
+          <h1>상태 중심 분석 에이전트</h1>
+          <p class="hero-copy">
+            Product, Defect, Firmware, Dump, Slot 다섯 필드를 세션 단위로 누적하고,
+            누락 정보가 없을 때만 LangGraph 분석 리포트를 생성한다. 같은
+            <code>thread_id</code>를 유지하면 새로고침 이후에도 서버 메모리 맥락이 이어진다.
+          </p>
+        </article>
+
+        <aside class="status-card">
+          <div>
+            <p class="status-label">현재 Thread</p>
+            <p id="thread-id" class="thread-id"></p>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <strong>필수 필드</strong>
+              <span>Product / Defect / Firmware / Dump / Slot</span>
+            </div>
+            <div class="meta-item">
+              <strong>리포트 조건</strong>
+              <span>필수 필드 5개가 모두 채워진 뒤에만 분석 실행</span>
+            </div>
+          </div>
+
+          <div class="status-actions">
+            <button id="new-session" class="secondary" type="button">새 세션</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="chat-card">
+        <div id="chat-log" class="chat-log"></div>
+
+        <div class="composer">
+          <div id="error-banner" class="error-banner"></div>
+          <form id="chat-form" class="composer-form">
+            <textarea
+              id="message-input"
+              name="message"
+              placeholder="예: Product는 PM9A3, Defect는 read fail, Firmware는 1B2QKXG7입니다."
+              required
+            ></textarea>
+
+            <div class="composer-side">
+              <button class="primary" type="submit">전송</button>
+              <p class="hint">
+                정보를 나눠서 보내도 된다. 예: 먼저 Product/Defect, 다음 턴에 Firmware/Dump/Slot.
+              </p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "watch_thread_id";
+      const chatLog = document.getElementById("chat-log");
+      const chatForm = document.getElementById("chat-form");
+      const messageInput = document.getElementById("message-input");
+      const threadIdElement = document.getElementById("thread-id");
+      const newSessionButton = document.getElementById("new-session");
+      const errorBanner = document.getElementById("error-banner");
+
+      let currentThreadId = loadOrCreateThreadId();
+      let loadingElement = null;
+
+      renderThreadId();
+      renderSystemMessage(
+        "필수 정보 5개를 순서 없이 입력해도 된다. 누락 필드가 있으면 서버가 다음 질문을 이어간다."
+      );
+
+      chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message) {
+          return;
+        }
+
+        hideError();
+        appendBubble("user", message);
+        messageInput.value = "";
+        messageInput.focus();
+        showLoading();
+
+        try {
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              thread_id: currentThreadId,
+              message
+            })
+          });
+
+          const payload = await response.json();
+          hideLoading();
+
+          if (!response.ok) {
+            throw new Error(payload.error ?? "요청 처리에 실패했습니다.");
+          }
+
+          if (payload.kind === "report" && payload.report) {
+            appendReportCard(payload.report, payload.fields);
+          } else {
+            appendBubble("assistant", payload.reply);
+          }
+        } catch (error) {
+          hideLoading();
+          showError(error.message);
+          appendBubble("assistant", `오류: ${error.message}`);
+        }
+      });
+
+      newSessionButton.addEventListener("click", () => {
+        currentThreadId = createThreadId();
+        localStorage.setItem(STORAGE_KEY, currentThreadId);
+        renderThreadId();
+        chatLog.innerHTML = "";
+        hideError();
+        renderSystemMessage("새 세션이 시작되었다. 필수 정보 5개를 다시 입력하면 된다.");
+        messageInput.focus();
+      });
+
+      function loadOrCreateThreadId() {
+        const savedThreadId = localStorage.getItem(STORAGE_KEY);
+
+        if (savedThreadId) {
+          return savedThreadId;
+        }
+
+        const nextThreadId = createThreadId();
+        localStorage.setItem(STORAGE_KEY, nextThreadId);
+        return nextThreadId;
+      }
+
+      function createThreadId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+
+        return `thread-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+
+      function renderThreadId() {
+        threadIdElement.textContent = currentThreadId;
+      }
+
+      function renderSystemMessage(text) {
+        const element = document.createElement("div");
+        element.className = "system-card";
+        element.textContent = text;
+        chatLog.appendChild(element);
+        scrollToBottom();
+      }
+
+      function appendBubble(role, text) {
+        const element = document.createElement("div");
+        element.className = `bubble ${role}`;
+        element.textContent = text;
+        chatLog.appendChild(element);
+        scrollToBottom();
+      }
+
+      function appendReportCard(report, fields) {
+        const card = document.createElement("article");
+        card.className = "report-card";
+
+        const fieldEntries = [
+          ["Product", fields.Product],
+          ["Defect", fields.Defect],
+          ["Firmware", fields.Firmware],
+          ["Dump", fields.Dump],
+          ["Slot", fields.Slot]
+        ];
+
+        card.innerHTML = `
+          <h2>${escapeHtml(report.title)}</h2>
+          <p class="report-summary">${escapeHtml(report.summary)}</p>
+          <div class="report-grid">
+            ${fieldEntries
+              .map(
+                ([label, value]) => `
+                  <div class="field-chip">
+                    <strong>${escapeHtml(label)}</strong>
+                    <span>${escapeHtml(value ?? "미확인")}</span>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+          <section class="report-section">
+            <h3>가능 원인</h3>
+            <ol>
+              ${report.probable_causes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            </ol>
+          </section>
+          <section class="report-section">
+            <h3>권고 조치</h3>
+            <ol>
+              ${report.recommended_actions
+                .map((item) => `<li>${escapeHtml(item)}</li>`)
+                .join("")}
+            </ol>
+          </section>
+        `;
+
+        chatLog.appendChild(card);
+        scrollToBottom();
+      }
+
+      function showLoading() {
+        hideLoading();
+        loadingElement = document.createElement("div");
+        loadingElement.className = "bubble loading";
+        loadingElement.textContent = "상태를 갱신하고 분석 경로를 판단하는 중...";
+        chatLog.appendChild(loadingElement);
+        scrollToBottom();
+      }
+
+      function hideLoading() {
+        if (loadingElement) {
+          loadingElement.remove();
+          loadingElement = null;
+        }
+      }
+
+      function showError(message) {
+        errorBanner.style.display = "block";
+        errorBanner.textContent = message;
+      }
+
+      function hideError() {
+        errorBanner.style.display = "none";
+        errorBanner.textContent = "";
+      }
+
+      function scrollToBottom() {
+        chatLog.scrollTop = chatLog.scrollHeight;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+    </script>
+  </body>
+</html>
